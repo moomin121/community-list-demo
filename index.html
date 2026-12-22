@@ -55,10 +55,13 @@ img { display: block; }
 .category-bar::-webkit-scrollbar { display: none; }
 .category-bar button { flex: none; border-radius: 40px; padding: 4px 12px; min-height: 28px; font-size: 14px; line-height: 20px; color: rgba(20,30,41,.78); background: rgba(20,30,41,.045); }
 .category-bar button[aria-pressed="true"] { color: var(--blue); background: rgba(30,113,239,.13); }
-.pinned-topics { margin: 0 20px; }
-.pinned-topic { position: relative; width: 100%; height: 36px; display: flex; align-items: center; gap: 8px; border-radius: 8px; background: #f5f5f7; text-align: left; }
-.pinned-topic::after { content: ""; position: absolute; left: 36px; right: 0; bottom: 0; height: 1px; background: var(--line); }
-.pin-marker { width: 28px; flex: none; display: flex; justify-content: center; }
+.discovery-modules { background: #fff; }
+.pinned-topics { margin: 0; padding: 0 12px 0 20px; background: #f5f8fc; }
+.pinned-topic { position: relative; width: 100%; height: 36px; display: flex; align-items: center; gap: 8px; border-radius: 8px; background: transparent; text-align: left; }
+.pinned-topic::after { content: ""; position: absolute; left: 34px; right: 0; bottom: 0; height: 1px; background: #eff2f5; }
+.pinned-topic:last-child::after { display: none; }
+.pinned-topic:hover { background: rgba(20,30,41,.025); }
+.pin-marker { width: 26px; flex: none; display: flex; justify-content: flex-start; }
 .pin-tag { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 4px; background: #ea3447; color: #fff; font-size: 10px; line-height: 14px; }
 .pinned-topic-title, .rank-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pinned-topic-title { font-size: 14px; font-weight: 500; line-height: 20px; color: rgba(20,30,41,.92); }
