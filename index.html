@@ -100,7 +100,7 @@ img { display: block; }
 .topic-meta img { width: 16px; height: 16px; border-radius: 50%; flex: none; }
 .topic-meta span { overflow: hidden; text-overflow: ellipsis; }
 .topic-type { flex: none; max-width: 90px; padding: 0 5px; border-radius: 4px; background: rgba(30,113,239,.08); color: #5579a9; font-size: 11px; }
-.topic-time { flex: none; margin-left: auto; color: var(--soft); font-size: 12px; line-height: 18px; white-space: nowrap; text-align: right; }
+.topic-time { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; color: var(--soft); font-size: 12px; line-height: 18px; white-space: nowrap; text-align: right; }
 .comment-preview { display: flex; align-items: center; gap: 5px; min-width: 0; border-left: 2px solid rgba(20,30,41,.18); padding: 2px 0 2px 6px; color: rgba(20,30,41,.48); font-size: 12px; line-height: 18px; }
 .comment-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .comment-likes { flex: none; white-space: nowrap; font-size: 11px; }
@@ -110,8 +110,8 @@ img { display: block; }
 .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--muted); font-size: 12px; line-height: 18px; }
 .bottom-nav button img { width: 24px; height: 24px; }
 .bottom-nav button[aria-current="page"] { color: var(--blue); }
-.floating { position: absolute; z-index: 2; right: 8px; bottom: calc(85px + max(0px, env(safe-area-inset-bottom) - 16px)); border-radius: 50%; width: 48px; height: 48px; background: var(--blue); box-shadow: 0 4px 16px rgba(0,0,0,.18); }
-.floating img { width: 48px; height: 48px; }
+.floating { position: absolute; z-index: 2; right: 8px; bottom: calc(85px + max(0px, env(safe-area-inset-bottom) - 16px)); border-radius: 50%; width: 48px; height: 48px; background: transparent; overflow: visible; }
+.floating img { position: absolute; width: 80px; height: 80px; max-width: none; left: 50%; top: calc(50% + 4px); transform: translate(-50%, -50%); pointer-events: none; }
 .feed-end { padding: 16px 16px 30px; text-align: center; font-size: 13px; color: var(--soft); }
 .load-more, .secondary { padding: 8px 16px; border-radius: 20px; color: var(--blue); background: rgba(30,113,239,.09); }
 .empty { padding: 48px 24px; text-align: center; color: var(--muted); }
@@ -174,7 +174,7 @@ dialog.settings-popover {
   dialog:not(.settings-popover) { width: min(90vw, 360px); }
 }
 
-@media (min-width: 840px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   dialog.settings-popover {
     top: 24px;
     right: auto;
@@ -285,6 +285,7 @@ dialog.settings-popover {
     return n >= 10000 ? `${Number((n / 10000).toFixed(1))}万` : String(n);
   };
   const pretty = (value) => number(value).toLocaleString('zh-CN');
+  const displayedViews = (value) => value === null || value === undefined || value === '' ? 27000 : number(value);
   const pinned = [
     { title: '【公告】社区公约请查收', match: '社区公约' },
     { title: '【有奖活动】玄幻分类：一起晒书互看互评，多种奖励等你拿还是工作需要', match: '玄幻分类：一起晒书互看互评' },
@@ -373,8 +374,9 @@ dialog.settings-popover {
   function makeRow(item) {
     const row = el('article', 'topic-row');
     const marker = el('div', 'topic-marker');
-    marker.title = `浏览 ${pretty(item.v)} 次`;
-    marker.append(img(assets.topic), el('span', 'view-count', shortNumber(item.v)));
+    const views = displayedViews(item.v);
+    marker.title = `浏览 ${pretty(views)} 次`;
+    marker.append(img(assets.topic), el('span', 'view-count', shortNumber(views)));
     const content = el('div', 'topic-content');
     const title = button(item.t, 'topic-title');
     title.dataset.topic = item.id;
@@ -386,7 +388,9 @@ dialog.settings-popover {
     meta.append(el('span', 'topic-type', item.type?.trim() || '行业风向'));
     const time = item.time?.trim() || '刚刚';
     const region = item.region?.trim() || '山东';
-    meta.append(el('div', 'topic-time', `${time} · ${region}`));
+    const activity = el('div', 'topic-time');
+    activity.append(el('span', 'topic-views', `${shortNumber(views)}浏览`), el('span', 'topic-location', `${time} · ${region}`));
+    meta.append(activity);
     const hasBody = Boolean(settings.body && item.b && item.b.trim());
     const hasComment = showComment(item);
     if (hasBody) content.append(el('p', 'topic-text topic-excerpt', item.b));
