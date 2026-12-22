@@ -25,8 +25,11 @@ button { color: inherit; cursor: pointer; border: 0; background: none; padding: 
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 button:disabled { cursor: default; opacity: .5; }
 img { display: block; }
-.app { position: relative; width: min(100%, 520px); height: 100%; height: 100dvh; background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
-@media (min-width: 560px) {
+.app { position: relative; width: 100%; height: 100%; height: 100dvh; background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .app { width: min(100%, 360px); }
+}
+@media (min-width: 560px) and (hover: hover) and (pointer: fine) {
   .app { box-shadow: 0 0 0 1px rgba(20,30,41,.06), 0 12px 42px rgba(32,55,85,.13); }
 }
 .scroll-area { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d1d8e1 transparent; }
@@ -112,8 +115,25 @@ dialog::backdrop { background: rgba(20,30,41,.38); }
 .stat-line b { color: var(--blue); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; } }
 
+dialog.settings-popover {
+  z-index: 10;
+  top: calc(env(safe-area-inset-top, 0px) + 48px);
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: auto;
+  left: auto;
+  transform: none;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 60px);
+  padding: 0 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(20,30,41,.16);
+}
+.settings-popover .setting-row { gap: 8px; padding: 10px 0; }
+.settings-popover .setting-label { font-size: 14px; }
+
 @media (min-width: 600px) {
-  dialog:not(.side-settings) {
+  dialog:not(.settings-popover) {
     top: 50%;
     bottom: auto;
     transform: translate(-50%, -50%);
@@ -122,22 +142,19 @@ dialog::backdrop { background: rgba(20,30,41,.38); }
   }
 }
 
-@media (min-width: 1080px) {
-  dialog.side-settings {
+@media (hover: hover) and (pointer: fine) {
+  dialog:not(.settings-popover) { width: min(90vw, 360px); }
+}
+
+@media (min-width: 840px) and (hover: hover) and (pointer: fine) {
+  dialog.settings-popover {
     top: 24px;
     right: auto;
     bottom: auto;
-    left: calc(50% + 272px);
-    transform: none;
-    width: 260px;
+    left: calc(50% + 192px);
+    width: min(260px, calc(50vw - 204px));
     max-height: calc(100dvh - 48px);
-    padding: 0 16px 20px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: 0 6px 24px rgba(20,30,41,.12);
   }
-  .side-settings .setting-row { gap: 8px; padding: 10px 0; }
-  .side-settings .setting-label { font-size: 14px; }
 }
 </style>
 </head>
@@ -348,12 +365,11 @@ dialog::backdrop { background: rgba(20,30,41,.38); }
     renderFeed();
     $('scroll-area').scrollTop = 0;
   }
-  const sideMenuMedia = window.matchMedia('(min-width: 1080px)');
   function displaySheet() {
     const sheet = $('sheet');
-    const side = sheet.dataset.kind === 'settings' && sideMenuMedia.matches;
-    sheet.classList.toggle('side-settings', side);
-    if (side) sheet.show(); else sheet.showModal();
+    const settingsMenu = sheet.dataset.kind === 'settings';
+    sheet.classList.toggle('settings-popover', settingsMenu);
+    if (settingsMenu) sheet.show(); else sheet.showModal();
     $('settings-button').setAttribute('aria-expanded', String(sheet.dataset.kind === 'settings'));
     sheet.scrollTop = 0;
   }
@@ -409,7 +425,7 @@ dialog::backdrop { background: rgba(20,30,41,.38); }
       renderFeed();
       updateRuleNote();
     });
-    const done = button('完成', 'primary');
+    const done = button('收起', 'primary');
     done.addEventListener('click', () => $('sheet').close());
     actions.append(reset, done);
     panel.append(actions);
@@ -519,16 +535,9 @@ dialog::backdrop { background: rgba(20,30,41,.38); }
   $('sheet').addEventListener('close', () => {
     $('settings-button').setAttribute('aria-expanded', String($('sheet').open && $('sheet').dataset.kind === 'settings'));
   });
-  sideMenuMedia.addEventListener('change', () => {
-    const sheet = $('sheet');
-    if (sheet.open && sheet.dataset.kind === 'settings') {
-      sheet.close();
-      displaySheet();
-    }
-  });
   document.addEventListener('keydown', event => {
     const sheet = $('sheet');
-    if (event.key === 'Escape' && sheet.open && sheet.classList.contains('side-settings')) {
+    if (event.key === 'Escape' && sheet.open && sheet.classList.contains('settings-popover')) {
       event.preventDefault();
       sheet.close();
       $('settings-button').focus();
