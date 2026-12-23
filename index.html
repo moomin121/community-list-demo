@@ -318,6 +318,29 @@ dialog.settings-popover {
   const featured = featuredTitles.map(title => original.find(item => item.t?.startsWith(title))).filter(Boolean);
   const featuredIds = new Set(featured.map(item => item.id));
   const ordered = [...featured, ...original.filter(item => !featuredIds.has(item.id))];
+  const sampleSigned = (item) => featuredTitles.some((prefix, index) => [4, 7].includes(index) && item.t?.startsWith(prefix));
+  const realAuthorLevel = (item) => {
+    const match = String(item.level || '').trim().match(/^(?:lv\.?\s*)?([1-9]\d*)$/i);
+    return match ? `LV${match[1]}` : '';
+  };
+  function stableScore(id) {
+    let hash = 2166136261;
+    for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+    hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+    hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+    return (hash ^ (hash >>> 16)) >>> 0;
+  }
+  // Keep the demo sample fixed across reloads, filtering and both list styles.
+  const levelCandidates = original.filter(item => !realAuthorLevel(item) && !item.authorRole?.trim() && !sampleSigned(item));
+  const demoLevelIds = new Set(levelCandidates.slice().sort((a, b) => stableScore(a.id) - stableScore(b.id) || a.id.localeCompare(b.id))
+    .slice(0, Math.round(levelCandidates.length * 0.1)).map(item => item.id));
+  function authorLevelBadge(item, className) {
+    const real = realAuthorLevel(item);
+    if (!real && !demoLevelIds.has(item.id)) return null;
+    const badge = el('span', className, real || 'LV1');
+    if (!real) badge.title = '演示等级，非真实作者等级';
+    return badge;
+  }
   const allTopics = () => [...created, ...ordered];
   const number = (value) => Math.max(0, Number(value) || 0);
   const shortNumber = (value) => {
@@ -437,15 +460,15 @@ dialog.settings-popover {
     const meta = el('div', 'topic-meta');
     const author = displayAuthor(item);
     meta.append(img(assets.avatar, 'author-avatar'), el('span', author === '起点编辑组' ? 'author-name editor-name' : 'author-name', author));
-    const sampleSigned = featuredTitles.some((prefix, index) => [4, 7].includes(index) && item.t?.startsWith(prefix));
-    const sampleLevel = item.t?.startsWith('写作中男主每次都记账');
-    const role = item.authorRole?.trim() || (sampleSigned ? '签约作家' : '');
-    const level = item.level?.trim() || (sampleLevel ? 'Lv1' : '');
+    const role = item.authorRole?.trim() || (sampleSigned(item) ? '签约作家' : '');
     if (role) {
       const badge = el('span', 'author-level author-role', role);
       if (!item.authorRole) badge.title = '设计稿示例身份';
       meta.append(badge);
-    } else if (level && /[1-9]/.test(level)) meta.append(el('span', 'author-level', level));
+    } else {
+      const badge = authorLevelBadge(item, 'author-level');
+      if (badge) meta.append(badge);
+    }
     meta.append(el('span', 'topic-views', `${shortNumber(views)}浏览`), el('span', 'topic-time', item.time?.trim() || '刚刚'));
     const hasBody = Boolean(settings.body && item.b && item.b.trim());
     if (hasBody && hasTitle) content.append(el('p', 'topic-text topic-excerpt', plainText(item.b)));
@@ -520,12 +543,8 @@ dialog.settings-popover {
     const avatar = el('div', 'style2-avatar');
     avatar.title = authorInfo?.image ? '话题作者头像' : '随机备用头像';
     avatar.append(img(authorInfo?.image || fallbackAvatar(item), 'style2-avatar-image'));
-    const level = item.level?.trim() || 'Lv1';
-    if (/[1-9]/.test(level)) {
-      const badge = el('span', 'style2-level', level);
-      if (!item.level) badge.title = '设计稿示例等级';
-      avatar.append(badge);
-    }
+    const badge = authorLevelBadge(item, 'style2-level');
+    if (badge) avatar.append(badge);
     const body = el('div', 'style2-body');
     const content = el('div', 'style2-content');
     const hasTitle = Boolean(item.t?.trim());
