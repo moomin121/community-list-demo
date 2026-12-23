@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e7ecf7">
+  <meta name="theme-color" content="#f5f8fc">
   <title>阅文社区 · 广场</title>
   <style>:root {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   color: #141e29;
-  background: #e9edf3;
+  background: var(--page-bg);
   font-synthesis: none;
   --blue: #1e71ef;
   --ink: #141e29;
@@ -16,25 +16,22 @@
   --soft: rgba(20, 30, 41, .49);
   --subtitle: rgba(20, 30, 41, .3);
   --line: rgba(20, 30, 41, .08);
-  --surface: #fafafa;
+  --page-bg: #f5f8fc;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { display: flex; justify-content: center; overflow: hidden; }
+body { display: flex; justify-content: center; overflow: hidden; background: var(--page-bg); }
 button, input, textarea { font: inherit; }
 button { color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 button:disabled { cursor: default; opacity: .5; }
 img { display: block; }
-.app { position: relative; width: 100%; height: 100%; height: 100dvh; background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+.app { position: relative; width: 100%; height: 100%; height: 100dvh; background: var(--page-bg); display: flex; flex-direction: column; overflow: hidden; }
 @media (hover: hover) and (pointer: fine) {
   .app { width: min(100%, 360px); }
 }
-@media (min-width: 560px) and (hover: hover) and (pointer: fine) {
-  .app { box-shadow: 0 0 0 1px rgba(20,30,41,.06), 0 12px 42px rgba(32,55,85,.13); }
-}
 .scroll-area { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d1d8e1 transparent; }
-.community-header, .utility { background: linear-gradient(118deg, #e9e4f8 0%, #e4eff8 56%, #e6eff6 80%, #eff3f7 100%); }
+.community-header, .utility { background: var(--page-bg); }
 .utility { flex: none; height: calc(44px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 7px 0; display: flex; align-items: center; justify-content: flex-end; }
 .utility img { width: 46px; height: 10px; }
 .settings-button { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
@@ -57,8 +54,8 @@ img { display: block; }
 .category-bar::-webkit-scrollbar { display: none; }
 .category-bar button { flex: none; border-radius: 40px; padding: 4px 8px; min-width: 60px; min-height: 28px; font-size: 14px; line-height: 20px; color: rgba(20,30,41,.92); background: rgba(20,30,41,.045); }
 .category-bar button[aria-pressed="true"] { color: var(--blue); background: rgba(30,113,239,.13); }
-.discovery-modules { background: #f5f8fc; }
-.pinned-topics { margin: 0; padding: 0 16px; background: #f5f8fc; }
+.discovery-modules { background: var(--page-bg); }
+.pinned-topics { margin: 0; padding: 0 16px; background: var(--page-bg); }
 .pinned-topic { position: relative; width: 100%; height: 36px; display: flex; align-items: center; gap: 8px; border-radius: 8px; background: transparent; text-align: left; }
 .pin-divider { position: absolute; left: 18px; bottom: 0; width: calc(100% - 18px); height: .4px; }
 .pinned-topic:hover { background: rgba(20,30,41,.025); }
@@ -83,7 +80,7 @@ img { display: block; }
 .ranking-full { display: flex; flex-direction: column; gap: 8px; }
 .ranking-full .rank-title { flex: 1; font-size: 14px; color: var(--ink); }
 .ranking-full .rank-row { padding: 5px 0; }
-.feed { background: #f5f8fc; min-height: 200px; }
+.feed { background: var(--page-bg); min-height: 200px; }
 .feed-heading { padding: 14px 16px 0; font-size: 14px; color: var(--muted); }
 .topic-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 12px 16px; position: relative; }
 .topic-row.has-image { grid-template-columns: 26px minmax(0, 1fr) 64px; }
@@ -126,7 +123,7 @@ img { display: block; }
 .style2-time { flex: none; width: 35px; overflow: hidden; text-overflow: ellipsis; color: rgba(20,30,41,.34); font-size: 12px; line-height: 20px; text-align: right; white-space: nowrap; }
 .topic-row-style2.has-image .style2-time { display: none; }
 .topic-row-style2 .featured-comment { background: #fff; }
-.bottom-nav { flex: none; height: calc(65px + max(0px, env(safe-area-inset-bottom) - 16px)); padding-bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); background: #fff; border-top: .5px solid var(--line); }
+.bottom-nav { flex: none; height: calc(65px + max(0px, env(safe-area-inset-bottom) - 16px)); padding-bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); background: var(--page-bg); border-top: .5px solid var(--line); }
 .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--muted); font-size: 12px; line-height: 18px; }
 .bottom-nav button img { width: 24px; height: 24px; }
 .bottom-nav button[data-section="stats"] img { width: 26px; height: 26px; margin: -1px; }
