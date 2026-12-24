@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e3ecf8">
+  <meta name="theme-color" content="#f5f8fc">
   <title>阅文社区 · 广场</title>
   <style>:root {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -16,7 +16,7 @@
   --soft: rgba(20, 30, 41, .49);
   --subtitle: rgba(20, 30, 41, .3);
   --line: rgba(20, 30, 41, .08);
-  --page-bg: #e3ecf8;
+  --page-bg: #f5f8fc;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -31,7 +31,15 @@ img { display: block; }
   .app { width: min(100%, 360px); }
 }
 .scroll-area { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d1d8e1 transparent; }
-.community-header, .utility { background: linear-gradient(118deg, #e9e4f8 0%, #e4eff8 56%, #e6eff6 80%, #eff3f7 100%); }
+.community-header, .utility {
+  background-color: var(--page-bg);
+  background-image: linear-gradient(to bottom, transparent 32%, var(--page-bg) 100%),
+    linear-gradient(118deg, #e9e4f8 0%, #e4eff8 56%, #e6eff6 80%, var(--page-bg) 100%);
+  background-size: 100% 240px;
+  background-repeat: no-repeat;
+}
+.utility { background-position: left top; }
+.community-header { background-position: left calc(-44px - env(safe-area-inset-top, 0px)); }
 .utility { flex: none; height: calc(44px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 7px 0; display: flex; align-items: center; justify-content: flex-end; }
 .utility img { width: 46px; height: 10px; }
 .settings-button { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
@@ -123,7 +131,7 @@ img { display: block; }
 .style2-time { flex: none; width: 35px; overflow: hidden; text-overflow: ellipsis; color: rgba(20,30,41,.34); font-size: 12px; line-height: 20px; text-align: right; white-space: nowrap; }
 .topic-row-style2.has-image .style2-time { display: none; }
 .topic-row-style2 .featured-comment { background: #fff; }
-.bottom-nav { flex: none; height: calc(65px + max(0px, env(safe-area-inset-bottom) - 16px)); padding-bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); background: var(--page-bg); border-top: .5px solid var(--line); }
+.bottom-nav { flex: none; height: calc(65px + max(0px, env(safe-area-inset-bottom) - 16px)); padding-bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); background: #fff; border-top: .5px solid var(--line); }
 .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--muted); font-size: 12px; line-height: 18px; }
 .bottom-nav button img { width: 24px; height: 24px; }
 .bottom-nav button[data-section="stats"] img { width: 26px; height: 26px; margin: -1px; }
